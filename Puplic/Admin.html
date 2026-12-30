@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>إدارة الحجوزات</title>
+<style>
+body{font-family:Arial,sans-serif;background:#f3f5f8;margin:0;padding:16px}
+.card{max-width:640px;margin:0 auto;background:#fff;border-radius:14px;padding:20px}
+input{padding:12px;border:1px solid #ccd;border-radius:10px;font-size:16px;width:70%}
+button{padding:12px 16px;border:none;border-radius:10px;background:#2a6fdb;color:#fff;font-size:16px}
+table{width:100%;border-collapse:collapse;margin-top:16px}
+th,td{padding:8px;border-bottom:1px solid #eee;text-align:right;font-size:14px}
+.del{background:#c22;padding:6px 10px;font-size:13px}
+</style>
+</head>
+<body>
+<div class="card">
+<h2>إدارة الحجوزات</h2>
+<input id="pass" type="password" placeholder="كلمة السر">
+<button id="login">دخول</button>
+<table id="tbl"></table>
+</div>
+<script>
+function load(){
+  var p=document.getElementById('pass').value;
+  fetch('/api/admin/bookings',{headers:{'x-pass':p}}).then(function(r){
+    if(!r.ok){alert('كلمة السر غلط');return null}
+    return r.json();
+  }).then(function(list){
+    if(!list)return;
+    var t=document.getElementById('tbl');
+    t.innerHTML='<tr><th>التاريخ</th><th>الوقت</th><th>الاسم</th><th>الهاتف</th><th>المعاملة</th><th></th></tr>';
+    list.forEach(function(b){
+      var tr=document.createElement('tr');
+      [b.date,b.time,b.name,b.phone,b.service].forEach(function(v){
+        var td=document.createElement('td');td.textContent=v;tr.appendChild(td);
+      });
+      var td=document.createElement('td');
+      var x=document.createElement('button');x.className='del';x.textContent='حذف';
+      x.onclick=function(){
+        fetch('/api/admin/bookings/'+b.id,{method:'DELETE',headers:{'x-pass':p}}).then(load);
+      };
+      td.appendChild(x);tr.appendChild(td);t.appendChild(tr);
+    });
+  });
+}
+document.getElementById('login').onclick=load;
+</script>
+</body>
+</html>
